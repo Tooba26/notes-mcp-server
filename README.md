@@ -19,13 +19,13 @@ It also works as a compact example of the three MCP building blocks: **tools**, 
 MCP client (Claude Desktop, Claude Code, ...)
         |  stdio
         v
-   server.py  (MCPServer "local-notes-manager")
+notes-mcp-server  (MCPServer "local-notes-manager")
         |  sqlite3
         v
     notes.db
 ```
 
-The client starts `server.py` as a subprocess and talks to it over stdin/stdout. Debug messages go to stderr so they don't interfere with the protocol.
+The client starts `notes-mcp-server` as a subprocess and talks to it over stdin/stdout. Debug messages go to stderr so they don't interfere with the protocol.
 
 ## Requirements
 
@@ -48,7 +48,7 @@ Replace `/absolute/path/to/notes-mcp-server` with the location of your clone.
 ### Claude Code
 
 ```bash
-claude mcp add local-notes -- uv --directory /absolute/path/to/notes-mcp-server run server.py
+claude mcp add local-notes -- uv --directory /absolute/path/to/notes-mcp-server run notes-mcp-server
 ```
 
 ### Claude Desktop
@@ -64,7 +64,7 @@ Open **Settings > Developer > Edit Config** and add this to `claude_desktop_conf
         "--directory",
         "/absolute/path/to/notes-mcp-server",
         "run",
-        "server.py"
+        "notes-mcp-server"
       ]
     }
   }
@@ -78,8 +78,10 @@ On Windows, use forward slashes or escaped backslashes in the path, for example 
 Use any client that supports stdio servers, with this command:
 
 ```bash
-uv --directory /absolute/path/to/notes-mcp-server run server.py
+uv --directory /absolute/path/to/notes-mcp-server run notes-mcp-server
 ```
+
+`uv run server.py` from the project folder starts the same server.
 
 Run directly in a terminal, the server waits silently for a client. That is expected; press `Ctrl+C` to stop it.
 
@@ -129,7 +131,7 @@ Deleted note #1.
 
 ## Data storage
 
-Notes live in `notes.db`, next to `server.py`, in a single table:
+When you run from a clone, notes live in `notes.db` in the project folder. If the package is installed elsewhere (for example with `uv tool install`), they live in `~/.notes-mcp-server/notes.db`. There is a single table:
 
 | Column | Type | Notes |
 | --- | --- | --- |
@@ -154,8 +156,10 @@ uv run mcp dev server.py
 
 ```text
 notes-mcp-server/
-├── server.py                  # The MCP server
-├── src/notes_mcp_server/      # Package placeholder
+├── server.py                  # Shortcut for running from a clone
+├── src/notes_mcp_server/
+│   ├── __init__.py
+│   └── server.py              # The MCP server
 ├── pyproject.toml             # Project metadata and dependencies
 ├── uv.lock                    # Locked dependency versions
 └── .python-version            # Python version used by uv
@@ -166,4 +170,3 @@ notes-mcp-server/
 - Notes can't be edited in place; delete and re-add them instead.
 - Search is a simple substring match, and `%` and `_` act as wildcards.
 - `summarize_category` uses keyword search, so it can include notes from other categories that mention the keyword.
-- The `notes-mcp-server` command installed by the package only prints a greeting. Start the server with `server.py`.

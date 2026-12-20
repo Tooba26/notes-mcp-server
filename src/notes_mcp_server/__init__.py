@@ -1,2 +1,3 @@
-def main() -> None:
-    print("Hello from notes-mcp-server!")
+from notes_mcp_server.server import main, mcp
+
+__all__ = ["main", "mcp"]
