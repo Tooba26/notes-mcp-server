@@ -1,0 +1,19 @@
+[project]
+name = "notes-mcp-server"
+version = "0.1.0"
+description = "Local-first MCP server for saving, searching and deleting notes in SQLite"
+readme = "README.md"
+authors = [
+    { name = "ToobaMehboob", email = "st125404@ait.asia" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "mcp[cli]>=2.4.0",
+]
+
+[project.scripts]
+notes-mcp-server = "notes_mcp_server:main"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
